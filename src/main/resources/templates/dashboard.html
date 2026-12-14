@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Banking Knowledge Assistant</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial,sans-serif;
+        }
+
+        body{
+            background:#eef4ff;
+            padding:15px;
+        }
+
+        .header{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            position:relative;
+            margin-bottom:20px;
+        }
+
+        .header h1{
+            color:#1f4db8;
+            font-size:38px;
+        }
+
+        .logout{
+            position:absolute;
+            right:0;
+            background:#4f7cff;
+            color:white;
+            border:none;
+            padding:10px 18px;
+            border-radius:10px;
+            cursor:pointer;
+        }
+
+        .main{
+            display:grid;
+            grid-template-columns:60% 40%;
+            gap:15px;
+        }
+
+        .left-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:15px;
+        }
+
+        .card{
+            background:white;
+            border-radius:15px;
+            padding:15px;
+            box-shadow:0 3px 10px rgba(0,0,0,.08);
+            min-height:190px;
+        }
+
+        .card h3{
+            color:#1f4db8;
+            margin-bottom:10px;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-top:8px;
+            margin-bottom:10px;
+            border-radius:8px;
+            border:1px solid #d8d8d8;
+        }
+
+        button{
+            background:#4f7cff;
+            color:white;
+            border:none;
+            padding:10px 18px;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#315ee8;
+        }
+
+        .chat-card{
+            background:white;
+            border-radius:15px;
+            padding:18px;
+            box-shadow:0 3px 10px rgba(0,0,0,.08);
+            display:flex;
+            flex-direction:column;
+            height:500px;
+        }
+
+        .chat-card h2{
+            color:#1f4db8;
+        }
+
+        #chatBox{
+            flex:1;
+            overflow-y:auto;
+            border:1px solid #dcdcdc;
+            border-radius:10px;
+            padding:10px;
+            background:#f8fbff;
+            margin:15px 0;
+        }
+
+        .user-msg{
+            text-align:right;
+            margin:10px 0;
+        }
+
+        .user-msg span{
+            background:#4f7cff;
+            color:white;
+            padding:10px;
+            border-radius:12px;
+            display:inline-block;
+        }
+
+        .bot-msg{
+            margin:10px 0;
+        }
+
+        .bot-msg span{
+            background:#eef2ff;
+            padding:10px;
+            border-radius:12px;
+            display:inline-block;
+            max-width:90%;
+        }
+
+        .chat-input{
+            display:flex;
+            gap:10px;
+        }
+
+        .chat-input input{
+            flex:1;
+            margin:0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🏦 Banking Knowledge Assistant</h1>
+
+    <a href="/login.html">
+        <button class="logout">Logout</button>
+    </a>
+</div>
+
+<div class="main">
+
+    <div class="left-grid">
+
+        <div class="card">
+            <h3>💰 Deposit Money</h3>
+
+            <form action="/users/deposit" method="post">
+                <input type="text" name="accountNumber" placeholder="Account Number" required>
+                <input type="number" name="amount" placeholder="Amount" required>
+                <button type="submit">Deposit</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>💸 Withdraw Money</h3>
+
+            <form action="/users/withdraw" method="post">
+                <input type="text" name="accountNumber" placeholder="Account Number" required>
+                <input type="number" name="amount" placeholder="Amount" required>
+                <button type="submit">Withdraw</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>💳 Check Balance</h3>
+
+            <form action="/users/balance" method="get">
+                <input type="text" name="accountNumber" placeholder="Account Number" required>
+                <button type="submit">Check Balance</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>📜 Transaction History</h3>
+
+            <form action="/transactions/history" method="get">
+                <input type="text" name="accountNumber" placeholder="Account Number" required>
+                <button type="submit">View History</button>
+            </form>
+        </div>
+
+    </div>
+
+    <div class="chat-card">
+
+        <h2>🤖 Ask Banking AI</h2>
+
+        <div id="chatBox">
+
+            <div class="bot-msg">
+                <span>
+                    👋 Welcome! Ask me anything about banking, KYC, Home Loans, Savings Accounts and more.
+                </span>
+            </div>
+
+        </div>
+
+        <div class="chat-input">
+            <input id="question"
+                   type="text"
+                   placeholder="Type your question..."
+                   onkeypress="handleEnter(event)">
+
+            <button onclick="askAI()">Send</button>
+        </div>
+
+    </div>
+
+</div>
+<script>
+async function askAI() {
+
+    const input = document.getElementById("question");
+    const question = input.value.trim();
+
+    if (question === "") {
+        return;
+    }
+
+    const chatBox = document.getElementById("chatBox");
+
+    // Show user message
+    chatBox.innerHTML += `
+        <div class="user-msg">
+            <span>👤 ${question}</span>
+        </div>
+    `;
+
+    // Clear input
+    input.value = "";
+
+    // Show thinking
+    chatBox.innerHTML += `
+        <div class="bot-msg" id="loading">
+            <span>🤖 Thinking...</span>
+        </div>
+    `;
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+
+        const response = await fetch(
+            "/chat?question=" + encodeURIComponent(question)
+        );
+
+        const answer = await response.text();
+
+        const loading = document.getElementById("loading");
+        if (loading) {
+            loading.remove();
+        }
+
+        chatBox.innerHTML += `
+            <div class="bot-msg">
+                <span>🤖 ${answer}</span>
+            </div>
+        `;
+
+    } catch (e) {
+
+        const loading = document.getElementById("loading");
+        if (loading) {
+            loading.remove();
+        }
+
+        chatBox.innerHTML += `
+            <div class="bot-msg">
+                <span>❌ Error contacting AI.</span>
+            </div>
+        `;
+
+    }
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function handleEnter(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        askAI();
+    }
+}
+</script>
+
+</body>
+</html>

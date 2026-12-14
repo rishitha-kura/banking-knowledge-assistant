@@ -1,0 +1,13 @@
+Savings Account minimum balance is ₹1000.
+Fixed Deposit can be opened for 7 days to 10 years.
+NEFT transactions are available 24x7.
+KYC is mandatory for opening a bank account.
+KYC Policy:
+Know Your Customer (KYC) is mandatory for opening a bank account.
+Accepted identity proofs include Aadhaar Card, Passport and Voter ID.
+A valid address proof and PAN card may also be required.
+Verification must be completed before account activation.
+Deposit Money:
+Customers can deposit money into their account by visiting a bank branch,
+using a cash deposit machine, cheque deposit or online transfer.
+This is different from a Fixed Deposit scheme.
